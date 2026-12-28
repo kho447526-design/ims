@@ -20,12 +20,25 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
+      - name: Auto-patch SipHandler.kt
+        run: |
+          python3 -c '
+          p = "app/src/main/java/me/phh/sip/SipHandler.kt"
+          s = open(p).read()
+          old = "val myHeaders = commonHeaders + //Require: precondition"
+          if old in s:
+              s = s.replace(old, "//Require: precondition\n            val myHeaders = (commonHeaders +")
+              s = s.replace("\"route\" - \"security-verify\"", "\"route\" - \"security-verify\")", 1)
+              open(p, "w").write(s)
+              print("Da sua thanh cong!")
+          '
+
       - name: Build Release APK
         run: |
           chmod +x gradlew
           ./gradlew assembleRelease
 
-      - name: Sign APK with Platform Key (Bat buoc cho Exynos/GSI)
+      - name: Sign APK with Platform Key
         run: |
           UNSIGNED_APK=$(find app/build/outputs/apk/release -name "*.apk" | head -n 1)
           java -Djava.library.path=signapk -jar signapk/signapk.jar \
