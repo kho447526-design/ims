@@ -1519,7 +1519,8 @@ a=conf:qos remote sendrecv
 a=sendrecv
                        """.trim().toByteArray()
 
-            val myHeaders = commonHeaders + //Require: precondition
+            //Require: precondition
+            val myHeaders = (commonHeaders +
                 """
                         Contact: $contactTel
                         Allow: INVITE, ACK, CANCEL, BYE, UPDATE, REFER, NOTIFY, INFO, MESSAGE, PRACK, OPTIONS
@@ -1529,7 +1530,7 @@ a=sendrecv
                         P-Access-Network-Info: 3GPP-E-UTRAN-FDD;utran-cell-id-3gpp=20810b8c49752501
                         """.toSipHeadersMap() +
                             request.headers.filter { (k, _) -> k in listOf("cseq", "via", "from", "to", "call-id") } -
-                "route" - "security-verify"
+                "route" - "security-verify")
 
             currentCall = Call(
                 outgoing = false,
