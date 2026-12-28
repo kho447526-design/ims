@@ -20,40 +20,13 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Auto-patch SipHandler.kt
+      - name: Upgrade Kotlin & Build Signed APK
         run: |
-          python3 << 'EOF'
-          import re
-          p = "app/src/main/java/me/phh/sip/SipHandler.kt"
-          with open(p, "r") as f:
-              s = f.read()
-
-          s = re.sub(
-              r'(val\s+\w+\s*=\s*)(commonHeaders\s*\+\s*//Require:\s*precondition\s*\n.*?"route"\s*-\s*"security-verify")',
-              r'\1(\2)',
-              s,
-              flags=re.DOTALL
-          )
-          s = s.replace("+ //Require: precondition", "+")
-
-          with open(p, "w") as f:
-              f.write(s)
-          print("Da va toan bo cac vi tri loi trong SipHandler.kt!")
-          EOF
-
-      - name: Build Release APK
-        run: |
+          sed -i 's/1\.[678]\.[0-9]*/1.9.24/g' build.gradle app/build.gradle || true
           chmod +x gradlew
           ./gradlew assembleRelease
-
-      - name: Sign APK with Platform Key
-        run: |
           UNSIGNED_APK=$(find app/build/outputs/apk/release -name "*.apk" | head -n 1)
-          java -Djava.library.path=signapk -jar signapk/signapk.jar \
-            keys/platform.x509.pem \
-            keys/platform.pk8 \
-            "$UNSIGNED_APK" \
-            floss-ims-exynos-signed.apk
+          java -Djava.library.path=signapk -jar signapk/signapk.jar keys/platform.x509.pem keys/platform.pk8 "$UNSIGNED_APK" floss-ims-exynos-signed.apk
 
       - name: Upload Signed APK
         uses: actions/upload-artifact@v4
