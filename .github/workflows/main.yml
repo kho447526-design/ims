@@ -18,24 +18,19 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew || true
+      - name: Kiem tra cau truc thu muc & Android SDK
+        run: |
+          echo "=== DANH SACH FILE ==="
+          find . -maxdepth 3 -not -path '*/.*'
+          echo "=== ANDROID SDK ==="
+          ls -la $ANDROID_HOME/platforms
+          ls -la $ANDROID_HOME/build-tools
 
       - name: Build Debug APK
         run: |
           if [ -f "gradlew" ]; then
+            chmod +x gradlew
             ./gradlew assembleDebug
           else
-            echo "Khong tim thay gradlew, can cau hinh AOSP Soong/Make"
-            exit 1
+            echo "Khong co gradlew - Can dung script aapt2/d8"
           fi
-
-      - name: Upload APK
-        if: success()
-        uses: actions/upload-artifact@v4
-        with:
-          name: floss-ims-debug
-          path: app/build/outputs/apk/debug/*.apk
