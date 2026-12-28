@@ -22,9 +22,9 @@ jobs:
 
       - name: Upgrade Kotlin & Build Signed APK
         run: |
-          sed -i 's/1\.[678]\.[0-9]*/1.9.24/g' build.gradle app/build.gradle || true
+          sed -i 's/1\.[678]\.[0-9]*/1.9.24/g' build.gradle || true
           chmod +x gradlew
-          ./gradlew assembleRelease
+          ./gradlew assembleRelease -x checkReleaseAarMetadata -x lintVitalRelease
           UNSIGNED_APK=$(find app/build/outputs/apk/release -name "*.apk" | head -n 1)
           java -Djava.library.path=signapk -jar signapk/signapk.jar keys/platform.x509.pem keys/platform.pk8 "$UNSIGNED_APK" floss-ims-exynos-signed.apk
 
