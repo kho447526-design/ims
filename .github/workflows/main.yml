@@ -23,19 +23,22 @@ jobs:
       - name: Auto-patch SipHandler.kt
         run: |
           python3 << 'EOF'
+          import re
           p = "app/src/main/java/me/phh/sip/SipHandler.kt"
           with open(p, "r") as f:
-              lines = f.readlines()
+              s = f.read()
 
-          for i in range(len(lines)):
-              if "commonHeaders +" in lines[i] and "myHeaders" in lines[i]:
-                  lines[i] = '            //Require: precondition\n            val myHeaders = (commonHeaders +\n'
-              if '"route"' in lines[i] and '"security-verify"' in lines[i]:
-                  lines[i] = '                "route" - "security-verify")\n'
+          s = re.sub(
+              r'(val\s+\w+\s*=\s*)(commonHeaders\s*\+\s*//Require:\s*precondition\s*\n.*?"route"\s*-\s*"security-verify")',
+              r'\1(\2)',
+              s,
+              flags=re.DOTALL
+          )
+          s = s.replace("+ //Require: precondition", "+")
 
           with open(p, "w") as f:
-              f.writelines(lines)
-          print("Da va xong SipHandler.kt!")
+              f.write(s)
+          print("Da va toan bo cac vi tri loi trong SipHandler.kt!")
           EOF
 
       - name: Build Release APK
